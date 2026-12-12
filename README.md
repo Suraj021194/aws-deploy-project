@@ -81,7 +81,7 @@ After `apply`, wait about a minute for the first boot to finish, then open `http
 ![terraform apply output with the public IP](images/terraform-apply.png)
 : Re-running apply on an unchanged setup changes nothing, and prints the public IP.
 
-![VPC resource map](images/vpc-details-sanitized.jpg), Resource map of the VPC created by Terraform.", or delete it.
+![VPC resource map](images/vpc-details-sanitized.jpg), Resource map of the VPC created by Terraform.".
 
 ## Cost and cleanup
 
