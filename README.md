@@ -80,7 +80,7 @@ After `apply`, wait about a minute for the first boot to finish, then open `http
 
 ![terraform apply output with the public IP](images/terraform-apply.png)
 
-(Replace these with your own screenshots, and crop out any AWS account number.)
+![VPC resource map](images/vpc-details-sanitized.jpg), with a short caption.
 
 ## Cost and cleanup
 
