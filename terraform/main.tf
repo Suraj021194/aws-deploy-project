@@ -1,38 +1,38 @@
 terraform {
-     required_providers {
-            aws = {
-                source = "hashicorp/aws"
-                version = "6.75.0"
-                }
-            }
-            backend "s3" {
-              bucket = "suraj-tfstate-bucket"
-              key = "aws-deploy-project/terraform.tfstate"
-              region = "ap-south-1"
-              encrypt = true
-              use_lockfile = true
-            }
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "6.75.0"
+    }
+  }
+  backend "s3" {
+    bucket       = "suraj-tfstate-bucket"
+    key          = "aws-deploy-project/terraform.tfstate"
+    region       = "ap-south-1"
+    encrypt      = true
+    use_lockfile = true
+  }
 }
 
 provider "aws" {
-    region = "ap-south-1"
+  region = "ap-south-1"
 }
 
 resource "aws_vpc" "aws_vpc_lab" {
-   cidr_block = "10.0.0.0/16"
-   tags = {
-       Name = "lab-vpc-v2"
-}
+  cidr_block = "10.0.0.0/16"
+  tags = {
+    Name = "lab-vpc-v2"
+  }
 }
 
-data "aws_availability_zones" "available"{
+data "aws_availability_zones" "available" {
   state = "available"
 }
 
 resource "aws_subnet" "aws_subnet_lab" {
-  vpc_id     = aws_vpc.aws_vpc_lab.id
-  cidr_block = "10.0.0.0/24"
-  availability_zone = data.aws_availability_zones.available.names[0]
+  vpc_id                  = aws_vpc.aws_vpc_lab.id
+  cidr_block              = "10.0.0.0/24"
+  availability_zone       = data.aws_availability_zones.available.names[0]
   map_public_ip_on_launch = true
 
   tags = {
@@ -40,7 +40,7 @@ resource "aws_subnet" "aws_subnet_lab" {
   }
 }
 
-resource "aws_internet_gateway" "gw"{
+resource "aws_internet_gateway" "gw" {
   vpc_id = aws_vpc.aws_vpc_lab.id
   tags = {
     Name = "gw"
@@ -58,18 +58,18 @@ resource "aws_route_table" "aws_route_table_lab" {
   }
 }
 
-resource "aws_route_table_association" "aws_route_table_association_lab"{
-  subnet_id = aws_subnet.aws_subnet_lab.id
+resource "aws_route_table_association" "aws_route_table_association_lab" {
+  subnet_id      = aws_subnet.aws_subnet_lab.id
   route_table_id = aws_route_table.aws_route_table_lab.id
 }
 
 resource "aws_security_group" "aws_security_group_lab" {
-  name = "lab_web_sg"
+  name        = "lab_web_sg"
   description = "Allow HTTP in, all traffic out"
-  vpc_id = aws_vpc.aws_vpc_lab.id
+  vpc_id      = aws_vpc.aws_vpc_lab.id
   tags = {
     Name = "aws_security_group_block_lab"
-  } 
+  }
 }
 
 resource "aws_vpc_security_group_egress_rule" "allow_all_out" {
@@ -90,7 +90,7 @@ resource "aws_vpc_security_group_ingress_rule" "allow_http_in" {
 
 data "aws_ami" "ubuntu" {
   most_recent = true
-  owners = ["099720109477"]
+  owners      = ["099720109477"]
 
   filter {
     name   = "name"
@@ -99,10 +99,10 @@ data "aws_ami" "ubuntu" {
 }
 
 resource "aws_instance" "aws_EC2_instance" {
-  ami           = data.aws_ami.ubuntu.id
-  instance_type = var.instance_type
-  subnet_id = aws_subnet.aws_subnet_lab.id
-  vpc_security_group_ids = [ aws_security_group.aws_security_group_lab.id ]
+  ami                    = data.aws_ami.ubuntu.id
+  instance_type          = var.instance_type
+  subnet_id              = aws_subnet.aws_subnet_lab.id
+  vpc_security_group_ids = [aws_security_group.aws_security_group_lab.id]
 
   tags = {
     Name = "lab-web-server"
@@ -118,7 +118,7 @@ EOF
 }
 
 output "output_value" {
-  value       = aws_instance.aws_EC2_instance.public_ip
+  value = aws_instance.aws_EC2_instance.public_ip
 }
 
 variable "instance_type" {

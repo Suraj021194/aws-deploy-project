@@ -1,0 +1,31 @@
+name: AWS  OIDC test
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  whoami:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: terraform
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          role-to-assume: arn:aws:iam::206677902523:role/github-terraform-plan-role
+          aws-region: ap-south-1
+      - uses: hashicorp/setup-terraform@v3
+      - name: check the terraform
+        run:  terraform fmt -check 
+      - name: Initialize the terraform 
+        run: terraform init
+      - name: Validate the terraform
+        run: terraform validate 
+      - name: check the code before run it
+        run: terraform plan 
