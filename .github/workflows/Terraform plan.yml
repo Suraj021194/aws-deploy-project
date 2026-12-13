@@ -17,6 +17,9 @@ jobs:
         working-directory: terraform
     steps:
       - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v6
+      - name: Who am I
+        run: aws sts get-caller-identity
         with:
           role-to-assume: arn:aws:iam::206677902523:role/github-terraform-plan-role
           aws-region: ap-south-1
@@ -28,4 +31,4 @@ jobs:
       - name: Validate the terraform
         run: terraform validate 
       - name: check the code before run it
-        run: terraform plan 
+        run: terraform plan -input=false
