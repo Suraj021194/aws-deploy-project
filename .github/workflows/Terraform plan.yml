@@ -18,11 +18,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: aws-actions/configure-aws-credentials@v6
-      - name: Who am I
-        run: aws sts get-caller-identity
         with:
           role-to-assume: arn:aws:iam::206677902523:role/github-terraform-plan-role
           aws-region: ap-south-1
+      - name: Who am I
+        run: aws sts get-caller-identity
       - uses: hashicorp/setup-terraform@v3
       - name: check the terraform
         run:  terraform fmt -check 
