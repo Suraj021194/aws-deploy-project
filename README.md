@@ -118,3 +118,19 @@ A `t3.micro` instance is billed while it runs. Run `terraform destroy` when you 
 - Move the Terraform state to an S3 bucket with locking
 - Split the code into reusable modules
 - Deploy an application automatically from GitHub Actions
+
+## CI: Terraform plan on every push
+
+A GitHub Actions workflow (`.github/workflows/terraform-plan.yml`) runs on every push to `main`, and can also be started manually. It checks the Terraform code and shows what would change in AWS. It never applies anything.
+
+Steps: checkout, assume an AWS role, `terraform fmt -check`, `init`, `validate`, `plan`.
+
+![GitHub Actions run: all steps green, AWS identity shown as the assumed role](images/github-actions-plan.png)
+
+*A successful run. The "Who am I" step shows the job is using the `github-terraform-plan-role` role, not a stored access key. The account number is hidden.*
+
+### How the pipeline logs in to AWS (OIDC)
+- No AWS access keys are stored in GitHub. GitHub gives each run a short-lived identity token, and AWS exchanges it for temporary credentials.
+- The role's trust policy only accepts tokens from this repository's `main` branch.
+- The role is deliberately limited (least privilege): it can read EC2 information and read and write the Terraform state in S3, but it cannot create or delete resources. A mistake in the workflow cannot change the infrastructure.
+- The plan takes the S3 state lock while it runs and releases it afterwards, so it cannot collide with a plan or apply from my laptop.
