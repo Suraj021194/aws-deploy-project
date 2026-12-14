@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  id-token: writehhhhhjkkuy66666jkkyytj7y
+  id-token: write
   contents: read
 
 jobs:
