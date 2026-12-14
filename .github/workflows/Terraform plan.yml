@@ -6,11 +6,11 @@ on:
   workflow_dispatch:
 
 permissions:
-  id-token: write
+  id-token: writehhhhhjkkuy66666jkkyytj7y
   contents: read
 
 jobs:
-  whoami:
+  plan:
     runs-on: ubuntu-latest
     defaults:
       run:
