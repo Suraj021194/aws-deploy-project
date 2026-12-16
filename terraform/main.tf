@@ -31,7 +31,7 @@ data "aws_availability_zones" "available" {
 
 
 resource "aws_subnet" "aws_subnet_lab" {
-  for_each = var.subnet 
+  for_each                = var.subnet
   vpc_id                  = aws_vpc.aws_vpc_lab.id
   cidr_block              = each.value.cidr
   availability_zone       = data.aws_availability_zones.available.names[each.value.az_index]
@@ -61,7 +61,7 @@ resource "aws_route_table" "aws_route_table_lab" {
 }
 
 resource "aws_route_table_association" "aws_route_table_association_lab" {
-  for_each = aws_subnet.aws_subnet_lab
+  for_each       = aws_subnet.aws_subnet_lab
   subnet_id      = each.value.id
   route_table_id = aws_route_table.aws_route_table_lab.id
 }
