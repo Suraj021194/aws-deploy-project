@@ -29,14 +29,16 @@ data "aws_availability_zones" "available" {
   state = "available"
 }
 
+
 resource "aws_subnet" "aws_subnet_lab" {
+  for_each = var.subnet 
   vpc_id                  = aws_vpc.aws_vpc_lab.id
-  cidr_block              = "10.0.0.0/24"
-  availability_zone       = data.aws_availability_zones.available.names[0]
+  cidr_block              = each.value.cidr
+  availability_zone       = data.aws_availability_zones.available.names[each.value.az_index]
   map_public_ip_on_launch = true
 
   tags = {
-    Name = "aws_subnet_lab"
+    Name = "subnet-${each.key}"
   }
 }
 
@@ -59,7 +61,8 @@ resource "aws_route_table" "aws_route_table_lab" {
 }
 
 resource "aws_route_table_association" "aws_route_table_association_lab" {
-  subnet_id      = aws_subnet.aws_subnet_lab.id
+  for_each = aws_subnet.aws_subnet_lab
+  subnet_id      = each.value.id
   route_table_id = aws_route_table.aws_route_table_lab.id
 }
 
@@ -101,7 +104,7 @@ data "aws_ami" "ubuntu" {
 resource "aws_instance" "aws_EC2_instance" {
   ami                    = data.aws_ami.ubuntu.id
   instance_type          = var.instance_type
-  subnet_id              = aws_subnet.aws_subnet_lab.id
+  subnet_id              = aws_subnet.aws_subnet_lab["a"].id
   vpc_security_group_ids = [aws_security_group.aws_security_group_lab.id]
 
   tags = {

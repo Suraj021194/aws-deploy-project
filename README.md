@@ -129,8 +129,24 @@ Steps: checkout, assume an AWS role, `terraform fmt -check`, `init`, `validate`,
 
 *A successful run. The "Who am I" step shows the job is using the `github-terraform-plan-role` role, not a stored access key. The account number is hidden.*
 
-### How the pipeline logs in to AWS (OIDC)
+## How the pipeline logs in to AWS (OIDC)
 - No AWS access keys are stored in GitHub. GitHub gives each run a short-lived identity token, and AWS exchanges it for temporary credentials.
 - The role's trust policy only accepts tokens from this repository's `main` branch.
 - The role is deliberately limited (least privilege): it can read EC2 information and read and write the Terraform state in S3, but it cannot create or delete resources. A mistake in the workflow cannot change the infrastructure.
 - The plan takes the S3 state lock while it runs and releases it afterwards, so it cannot collide with a plan or apply from my laptop.
+
+## Remote state: S3 bucket, versioning and locking
+
+Terraform state is stored in S3 instead of on my laptop, so a second machine or the CI pipeline sees the same state.
+
+- **Bucket:** `suraj-tfstate-bucket` (Mumbai), created by hand in the console, not by Terraform. The state bucket has to exist before Terraform can use it, so it can't be built by the same configuration.
+- **State key:** `aws-deploy-project/terraform.tfstate`.
+- **Versioning:** turned on, so every change to the state keeps an older copy that can be restored if the file is damaged or overwritten.
+- **Locking:** `use_lockfile = true` makes Terraform create a `.tflock` object in the bucket while a run is in progress, so two runs can't change the state at the same time. The lock object disappears when the run ends.
+- **Delete behaviour:** in a versioned bucket a normal delete only adds a *delete marker*. The old versions remain. Removing a version permanently needs its version ID.
+- **Security:** public access is blocked, the bucket is encrypted, and the state file is never committed to Git because it can contain secrets.
+- **Access:** my IAM user and the CI role get only the S3 permissions they need: list the bucket, and read, write and delete objects in it.
+
+![S3 versions: state file versions, a lock file and a delete marker](images/s3-versions.png)
+
+*S3 with "Show versions" on: older state versions, the lock file and a delete marker.*
